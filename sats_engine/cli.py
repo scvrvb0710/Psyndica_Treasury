@@ -1,4 +1,4 @@
-"""Command line: demo | backtest | scan | collector-export | gov | validate | feed | terminal.
+"""Command line: demo | backtest | scan | collector-export | gov | validate | feed | terminal | vault.
 
 Nothing here places orders. `scan` is shadow mode: it reads the block
 explorer, scores on-chain pressure, and logs the reading with a trace_id.
@@ -15,6 +15,7 @@ from dataclasses import asdict
 from . import backtest
 from . import feed as signal_feed
 from . import terminal
+from . import vault
 from . import validate as wf
 from .config import DCAParams, EngineConfig
 from .data import synthetic
@@ -313,6 +314,13 @@ def main(argv=None) -> int:
     p.add_argument("--interval", type=float, default=2.0)
     p.add_argument("--no-verify", action="store_true", help="skip the chain check at startup")
     p.set_defaults(fn=lambda a: terminal.run(a.path, a.follow, a.interval, not a.no_verify))
+
+    p = sub.add_parser("vault", help="write feed days as notes into the BTC Master Oracle vault (read-only)")
+    p.add_argument("path", nargs="?", default="feed.jsonl")
+    p.add_argument("--vault", required=True, help="path to the BTC_Master_Oracle Obsidian vault")
+    p.add_argument("--days", type=int, default=1, help="how many recent UTC days to write (default: 1)")
+    p.add_argument("--no-verify", action="store_true", help="skip the chain check")
+    p.set_defaults(fn=lambda a: vault.run(a.path, a.vault, a.days, not a.no_verify))
 
     gov_cli.register(sub)
 

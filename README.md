@@ -20,6 +20,7 @@ python3 -m sats_engine validate --prices btc_1h.csv --onchain snaps.csv   # walk
 python3 -m sats_engine validate --base 15m --prices btc_15m.csv            # 15m scalp / 4h swing / 1d filter
 python3 -m sats_engine feed run --prices btc_1h.csv --onchain snaps.csv --validation validation.json
 python3 -m sats_engine terminal feed.jsonl -f                # live dashboard (read-only, works over SSH)
+python3 -m sats_engine vault feed.jsonl --vault ~/BTC_Master_Oracle   # daily note for the Oracle vault
 python3 -m sats_engine scan                     # one block-explorer reading
 python3 -m sats_engine scan --rpc --watch --save snaps.csv   # your own Knots node (pruned OK)
 python3 -m sats_engine scan --watch --save snaps.csv \
@@ -34,6 +35,7 @@ Council governance as signed mandates (Hashira 12): [docs/GOVERNANCE.md](docs/GO
 Sovereignty roadmap for the council: [SOVEREIGNTY.md](SOVEREIGNTY.md).
 The unified signal feed (one hash-chained record per bar) and its consumer contract: [docs/FEED.md](docs/FEED.md).
 Psyndica system map (Collective ⇄ Labs, editable statuses): [map/](map/README.md).
+Feeding the BTC Master Oracle Obsidian vault (read-only notes): [docs/ORACLE_VAULT.md](docs/ORACLE_VAULT.md).
 
 ### Data formats
 - Prices: `ts,open,high,low,close[,volume]` (unix seconds, hourly bars by default)
@@ -61,8 +63,9 @@ sats_engine/
   validate.py            walk-forward falsification test -> PASS / FAIL / INSUFFICIENT
   feed.py                the one algorithm: every layer -> one hash-chained record per bar
   terminal.py            live ANSI dashboard of the feed (no deps, NO_COLOR aware)
+  vault.py               feed -> BTC Master Oracle vault notes (02_Market/engine_feed, read-only)
   data/collector.py      signed push/export client for the Cloudflare collector
   governance/            signed mandates: rules (Hashira 12), ledger replay, ssh signature checks, gov CLI
-  cli.py                 demo | backtest | validate | feed | terminal | scan | collector-export | gov
+  cli.py                 demo | backtest | validate | feed | terminal | vault | scan | collector-export | gov
 collector/               Cloudflare Worker + D1 (push-only, HMAC-signed, no npm deps)
 ```
